@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07132b">
+  <meta name="robots" content="noindex, nofollow">
+  <title>SBH platform sign in</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07132b;
+      --surface: #0c1b38;
+      --raised: #102447;
+      --line: rgba(159, 188, 232, .17);
+      --ink: #f3f6ff;
+      --muted: #9eafcd;
+      --blue: #2587f2;
+      --gold: #ffc43d;
+      --green: #83e0a0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--ink); background: radial-gradient(ellipse at 70% 0, #122b56 0, var(--bg) 49%); }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .topbar { display: flex; width: min(100% - 40px, 1180px); min-height: 68px; align-items: center; justify-content: space-between; gap: 12px; margin: 0 auto; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 780; }
+    .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; color: #17213a; background: var(--gold); border-radius: 11px; font-weight: 850; }
+    .secure-label { color: #b7d9ff; font-size: 9px; font-weight: 700; }
+    main { width: min(100% - 40px, 1180px); margin: 0 auto; padding: 38px 0 55px; }
+    .login-card { width: min(100%, 410px); margin: clamp(35px, 10vh, 85px) auto; padding: 25px; background: rgba(12, 27, 56, .96); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 22px 65px rgba(0,0,0,.32); }
+    .eyebrow { margin: 0 0 8px; color: #84bcff; font-size: 9px; font-weight: 760; letter-spacing: 1.4px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; }
+    .intro { margin: 8px 0 19px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .login-form { display: grid; gap: 13px; }
+    .login-form label { display: grid; gap: 6px; color: #d4def0; font-size: 9px; font-weight: 680; }
+    .login-form input { width: 100%; padding: 11px; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 8px; font-size: 10px; }
+    .login-form button, .logout { min-height: 37px; padding: 0 14px; color: #172541; background: var(--gold); border: 0; border-radius: 8px; font-size: 10px; font-weight: 760; }
+    .login-form button:hover, .logout:hover { background: #ffda78; }
+    .login-form button:disabled { cursor: wait; opacity: .65; }
+    .message { margin: 0; padding: 9px 10px; color: #ffc1c3; background: rgba(255,104,113,.1); border: 1px solid rgba(255,104,113,.2); border-radius: 8px; font-size: 9px; line-height: 1.5; }
+    [hidden] { display: none !important; }
+    .dashboard-header { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+    .dashboard-header h1 { font-size: clamp(25px, 3vw, 33px); }
+    .dashboard-header .intro { margin-bottom: 0; }
+    .logout { min-height: 33px; color: #dce8fa; background: transparent; border: 1px solid var(--line); }
+    .logout:hover { color: white; background: rgba(255,255,255,.08); }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+    .metric { padding: 15px; background: linear-gradient(145deg, rgba(16,36,71,.95), rgba(10,26,53,.95)); border: 1px solid var(--line); border-radius: 11px; }
+    .metric span { color: var(--muted); font-size: 9px; }
+    .metric strong { display: block; margin-top: 7px; font-size: 23px; }
+    .notice { margin-top: 16px; padding: 12px 14px; color: #d9e7ff; background: rgba(24,84,155,.16); border: 1px solid rgba(78,157,250,.25); border-radius: 9px; font-size: 9px; line-height: 1.55; }
+    .panel { margin-top: 17px; padding: 16px; background: rgba(12,27,56,.86); border: 1px solid var(--line); border-radius: 11px; }
+    .partner-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .partner-form label { display: grid; gap: 6px; color: #d4def0; font-size: 9px; font-weight: 680; }
+    .partner-form input, .partner-form textarea { width: 100%; padding: 9px; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 7px; font-size: 9px; }
+    .partner-form textarea { min-height: 65px; resize: vertical; }
+    .partner-form .full { grid-column: 1 / -1; }
+    .partner-form button { min-height: 34px; padding: 0 12px; color: #172541; background: var(--gold); border: 0; border-radius: 8px; font-size: 9px; font-weight: 760; }
+    .panel-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .panel-heading h2 { margin: 0; font-size: 13px; }
+    .panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 9px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px; color: #8ea3c4; background: rgba(16,36,71,.6); font-size: 8px; letter-spacing: .3px; white-space: nowrap; }
+    td { padding: 11px 10px; color: #dce6f8; border-top: 1px solid rgba(159,188,232,.1); font-size: 9px; white-space: nowrap; }
+    .partner-name { color: white; font-weight: 680; }
+    .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; color: #b8d7ff; background: rgba(37,135,242,.12); border-radius: 20px; font-size: 8px; }
+    .status::before { width: 6px; height: 6px; content: ""; background: #77b8ff; border-radius: 50%; }
+    .portal-link { color: #9bcaff; font-size: 8px; font-weight: 700; }
+    .portal-link:hover { color: white; }
+    .footer-note { margin: 16px 0 0; color: #7489aa; font-size: 8px; line-height: 1.55; }
+    @media (max-width: 600px) {
+      .topbar, main { width: min(100% - 26px, 1180px); }
+      main { padding-top: 24px; }
+      .metrics { grid-template-columns: 1fr; gap: 7px; }
+      .metric { padding: 11px 13px; }
+      .metric strong { font-size: 19px; }
+      .dashboard-header { align-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Return to Sulu Booking Hub">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span>Sulu Booking Hub</span>
+    </a>
+    <span class="secure-label">Restricted platform workspace</span>
+  </header>
+  <main>
+    <section class="login-card" id="login-panel" aria-labelledby="login-title">
+      <p class="eyebrow">Platform administrator</p>
+      <h1 id="login-title">Sign in</h1>
+      <p class="intro">Use the platform administrator account provisioned by your operator.</p>
+      <form class="login-form" id="login-form">
+        <label for="email">Email address<input id="email" name="email" type="email" autocomplete="username" maxlength="254" required></label>
+        <label for="password">Password<input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <p class="message" id="login-error" role="alert" hidden></p>
+        <button id="login-submit" type="submit">Sign in securely</button>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden aria-labelledby="dashboard-title">
+      <div class="dashboard-header">
+        <div><p class="eyebrow">Platform control center</p><h1 id="dashboard-title">SBH administration</h1><p class="intro">Signed in as <strong id="admin-email"></strong></p></div>
+        <button class="logout" id="logout" type="button">Sign out</button>
+      </div>
+      <section class="metrics" aria-label="Platform overview">
+        <article class="metric"><span>Partner portals</span><strong id="partner-count">—</strong></article>
+        <article class="metric"><span>Shared API status</span><strong>Connected</strong></article>
+        <article class="metric"><span>Partner catalog</span><strong>Live</strong></article>
+      </section>
+      <p class="notice"><strong>SBH Partner Service:</strong> the directory, services, and booking requests are stored in the shared backend. Initial catalog values are starter data and must be confirmed by each business; external partner software APIs require their documentation and credentials.</p>
+      <section class="panel" aria-labelledby="create-partner-title">
+        <div class="panel-heading"><div><h2 id="create-partner-title">Add a partner</h2><p>Create a live partner record without changing source files.</p></div></div>
+        <form class="partner-form" id="partner-create-form">
+          <label>Partner slug<input name="slug" pattern="[a-z0-9][a-z0-9-]{1,63}" maxlength="64" placeholder="example-business" required></label>
+          <label>Business name<input name="name" maxlength="100" required></label>
+          <label>Category<input name="category" maxlength="60" placeholder="Hotels, Rentals, Catering…" required></label>
+          <label>Location<input name="location" maxlength="120" required></label>
+          <label class="full">Description<textarea name="description" maxlength="500" required></textarea></label>
+          <label class="full">Image URL (optional)<input name="imageUrl" type="url" maxlength="500" placeholder="https://…"></label>
+          <p class="message full" id="partner-create-error" role="alert" hidden></p>
+          <button type="submit">Create partner</button>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="partners-title">
+        <div class="panel-heading"><div><h2 id="partners-title">Partner portals</h2><p>Customer-facing partner systems currently included in SBH.</p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>PARTNER</th><th>CATEGORY</th><th>SERVICES</th><th>STATUS</th><th>PORTAL</th></tr></thead>
+            <tbody id="partners-list"><tr><td colspan="5">Loading partner directory…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <p class="footer-note">Sign-in and platform-role verification are performed by the SBH Auth Service. Use HTTPS in deployment. Partner management actions require server-side registry and audit APIs before production.</p>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const apiBase = "http://localhost:3000/api";
+      const tokenKey = "suluPlatformAdminToken";
+      let accessToken;
+      const form = document.getElementById("login-form");
+      const panel = document.getElementById("login-panel");
+      const dashboard = document.getElementById("dashboard");
+      const error = document.getElementById("login-error");
+      const submit = document.getElementById("login-submit");
+
+      function showError(message) {
+        error.textContent = message;
+        error.hidden = false;
+      }
+
+      async function request(path, options) {
+        let response;
+        try {
+          response = await fetch(apiBase + path, {
+            method: options.method || "GET",
+            headers: {
+              "content-type": "application/json",
+              ...(options.token ? { authorization: "Bearer " + options.token } : {})
+            },
+            body: options.body ? JSON.stringify(options.body) : undefined
+          });
+        } catch {
+          throw new Error("The sign-in service is unavailable. Try again when SBH is online.");
+        }
+
+        let result;
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error("The sign-in service returned an invalid response.");
+        }
+        if (!response.ok) {
+          throw new Error(Array.isArray(result.message)
+            ? result.message.join(", ")
+            : result.message || "Sign-in failed or this account is not authorized.");
+        }
+        return result;
+      }
+
+      async function verifyPlatformAdmin(token) {
+        const user = await request("/auth/platform-admin/access", { token });
+        if (user.role !== "platform_admin") {
+          throw new Error("This account is not authorized for platform administration.");
+        }
+        return user;
+      }
+
+      function renderDirectory(partners) {
+        const list = document.getElementById("partners-list");
+        list.replaceChildren();
+        document.getElementById("partner-count").textContent = String(partners.length);
+        if (!partners.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 5;
+          cell.textContent = "No partners have been registered.";
+          row.append(cell);
+          list.append(row);
+          return;
+        }
+        for (const partner of partners) {
+          const row = document.createElement("tr");
+          const name = document.createElement("td");
+          name.className = "partner-name";
+          name.textContent = partner.name;
+          const category = document.createElement("td");
+          category.textContent = partner.category;
+          const services = document.createElement("td");
+          services.textContent = String(partner.serviceCount);
+          const status = document.createElement("td");
+          status.textContent = partner.active ? "Active" : "Inactive";
+          const portal = document.createElement("td");
+          const link = document.createElement("a");
+          link.className = "portal-link";
+          link.href = "../partners/portal.html?slug=" + encodeURIComponent(partner.slug);
+          link.textContent = "Open customer portal";
+          portal.append(link);
+          row.append(name, category, services, status, portal);
+          list.append(row);
+        }
+      }
+
+      async function loadDirectory() {
+        const partners = await request("/partners/admin/directory", { token: accessToken });
+        if (!Array.isArray(partners)) throw new Error("The partner directory response was invalid.");
+        renderDirectory(partners);
+      }
+
+      async function showDashboard(user, token) {
+        accessToken = token;
+        document.getElementById("admin-email").textContent = user.email;
+        panel.hidden = true;
+        dashboard.hidden = false;
+        try {
+          await loadDirectory();
+        } catch (requestError) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 5;
+          cell.textContent = requestError instanceof Error ? requestError.message : "Unable to load the partner directory.";
+          row.append(cell);
+          document.getElementById("partners-list").replaceChildren(row);
+        }
+      }
+
+      document.getElementById("partner-create-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const submit = form.querySelector("button[type=submit]");
+        const error = document.getElementById("partner-create-error");
+        const values = new FormData(form);
+        error.hidden = true;
+        submit.disabled = true;
+        const body = {
+          slug: values.get("slug"),
+          name: values.get("name"),
+          category: values.get("category"),
+          location: values.get("location"),
+          description: values.get("description"),
+          ...(values.get("imageUrl") ? { imageUrl: values.get("imageUrl") } : {})
+        };
+        try {
+          await request("/partners", { method: "POST", token: accessToken, body });
+          form.reset();
+          await loadDirectory();
+        } catch (requestError) {
+          error.textContent = requestError instanceof Error ? requestError.message : "Unable to create the partner.";
+          error.hidden = false;
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        error.hidden = true;
+        submit.disabled = true;
+        const data = new FormData(form);
+        try {
+          const login = await request("/auth/login", {
+            method: "POST",
+            body: { email: data.get("email"), password: data.get("password") }
+          });
+          if (typeof login.accessToken !== "string" || !login.accessToken) {
+            throw new Error("Sign-in response did not include a valid access token.");
+          }
+          const user = await verifyPlatformAdmin(login.accessToken);
+          sessionStorage.setItem(tokenKey, login.accessToken);
+          showDashboard(user, login.accessToken);
+          form.reset();
+        } catch (requestError) {
+          sessionStorage.removeItem(tokenKey);
+          showError(requestError instanceof Error
+            ? requestError.message
+            : "Sign-in failed or this account is not authorized.");
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      document.getElementById("logout").addEventListener("click", () => {
+        sessionStorage.removeItem(tokenKey);
+        accessToken = undefined;
+        dashboard.hidden = true;
+        panel.hidden = false;
+      });
+
+      const savedToken = sessionStorage.getItem(tokenKey);
+      if (savedToken) {
+        verifyPlatformAdmin(savedToken)
+          .then((user) => showDashboard(user, savedToken))
+          .catch(() => sessionStorage.removeItem(tokenKey));
+      }
+    })();
+  </script>
+</body>
+</html>

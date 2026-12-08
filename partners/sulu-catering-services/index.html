@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07132b">
+  <title>Sulu Catering Services · Partner portal</title>
+  <link rel="stylesheet" href="../_shared/portal.css">
+  <script src="../_shared/portal.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Partner dashboard navigation">
+      <a class="brand" href="../../Web%20app/index.html"><span class="brand-mark">S</span><span>Sulu Booking Hub</span></a>
+      <section class="business-card"><small>Partner workspace</small><strong id="partner-name">Sulu Catering Services</strong><span id="partner-category"></span></section>
+      <p class="nav-label">Dashboards</p>
+      <nav class="nav"><button class="active" type="button"><span aria-hidden="true">⌂</span><span>Customer dashboard</span></button></nav>
+      <div class="side-bottom"><div class="preview-note">Partner services and booking requests are shared with SBH.</div></div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="breadcrumb">Partner portal <span aria-hidden="true">/</span> <strong id="view-label">Customer dashboard</strong></div><div class="top-actions"><span class="role-pill">Live partner services</span><a class="hub-link" href="../../Web%20app/index.html">Marketplace</a></div></header>
+      <div class="content">
+        <section id="customer-view">
+          <div class="page-heading"><div><p class="eyebrow">Customer dashboard · <span id="customer-category">Catering</span></p><h1 id="customer-heading">Book with Sulu Catering Services</h1><p class="intro" id="customer-intro"></p></div></div>
+          <p class="portal-notice">Initial catalog values are setup data. Confirm price and availability with the partner; requests remain pending until confirmed.</p>
+          <div class="stats" id="customer-stats" aria-label="Partner booking summary"></div>
+          <section class="panel" aria-labelledby="services-title"><div class="panel-heading"><div><h2 id="services-title">Available services</h2><p>Select a service to send a booking request to the partner.</p></div></div><div class="service-grid" id="service-list"></div></section>
+          <section class="panel" aria-labelledby="customer-bookings-title"><div class="panel-heading"><div><h2 id="customer-bookings-title">My bookings</h2><p>Requests linked to your Sulu Booking Hub account.</p></div></div><div class="booking-list" id="customer-bookings"></div></section>
+        </section>
+        <section id="admin-login" class="hidden">
+          <div class="auth-card"><p class="eyebrow">Restricted workspace</p><h1>Partner staff sign in</h1><p class="intro">Sign in with an account authorized for this partner.</p><form class="auth-form" id="admin-login-form"><label for="admin-email">Email address<input id="admin-email" name="email" type="email" autocomplete="username" maxlength="254" required></label><label for="admin-password">Password<input id="admin-password" name="password" type="password" autocomplete="current-password" maxlength="128" required></label><p class="auth-error hidden" id="admin-login-error" role="alert"></p><button class="gold-button" id="admin-login-submit" type="submit">Sign in</button></form></div>
+        </section>
+        <section id="admin-view" class="hidden">
+          <div class="page-heading"><div><p class="eyebrow">Partner-owned operations</p><h1>Partner admin dashboard</h1><p class="intro">Manage live services and booking requests for this partner.</p></div><button class="switch-button" id="partner-admin-logout" type="button">Sign out</button></div>
+          <div class="stats" id="admin-stats" aria-label="Partner admin summary"></div>
+          <section class="panel" aria-labelledby="admin-bookings-title"><div class="panel-heading"><div><h2 id="admin-bookings-title">Booking requests</h2><p>Confirm pending requests or complete confirmed bookings.</p></div></div><div class="booking-list" id="admin-bookings"></div></section>
+          <div class="admin-grid">
+            <section class="panel" aria-labelledby="catalog-title"><div class="panel-heading"><div><h2 id="catalog-title">Service catalog</h2><p>These services appear in the customer dashboard.</p></div></div><div class="catalog" id="service-catalog"></div></section>
+            <section class="panel" aria-labelledby="add-service-title"><div class="panel-heading"><div><h2 id="add-service-title">Add a service</h2><p>Published changes are shared with SBH customers.</p></div></div><form class="service-form" id="service-form"><div class="field"><label for="service-name">Service name</label><input id="service-name" name="name" maxlength="100" placeholder="e.g. Express ferry ticket" required></div><div class="field"><label for="service-price">Price (PHP)</label><input id="service-price" name="price" type="number" min="1" step="1" placeholder="850" required></div><div class="field"><label for="service-unit">Price unit</label><input id="service-unit" name="unit" maxlength="30" placeholder="ticket" required></div><p class="form-note">Only publish prices and details verified by your business.</p><button class="gold-button full-button" type="submit">Publish service</button></form></section>
+          </div>
+          <p class="footer-note">Services and booking requests are stored by the SBH backend and scoped to this partner.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="application/json" id="partner-config">{"slug":"sulu-catering-services","icon":"✿"}</script>
+</body>
+</html>

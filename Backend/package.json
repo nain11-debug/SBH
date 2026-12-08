@@ -1,0 +1,24 @@
+{
+  "name": "sulu-booking-hub-backend",
+  "private": true,
+  "workspaces": [
+    "API Gateway",
+    "Services/Auth Service",
+    "Services/Availability Service",
+    "Services/Booking Service",
+    "Services/Partner Service",
+    "Shared/Auth",
+    "Shared/Database"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @sulu/database && npm run build --workspace @sulu/auth && npm run build --workspace @sulu/api-gateway && npm run build --workspace @sulu/auth-service && npm run build --workspace @sulu/availability-service && npm run build --workspace @sulu/booking-service && npm run build --workspace @sulu/partner-service",
+    "dev:gateway": "npm run dev --workspace @sulu/api-gateway",
+    "dev:auth": "npm run dev --workspace @sulu/auth-service",
+    "dev:availability": "npm run dev --workspace @sulu/availability-service",
+    "dev:booking": "npm run dev --workspace @sulu/booking-service",
+    "dev:partners": "npm run dev --workspace @sulu/partner-service"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
