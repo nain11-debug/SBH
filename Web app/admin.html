@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#07132b">
   <meta name="robots" content="noindex, nofollow">
   <title>SBH platform sign in</title>
+  <script src="./config.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -146,7 +147,7 @@
   </main>
   <script>
     (() => {
-      const apiBase = "http://localhost:3000/api";
+      const apiBase = window.SBH_CONFIG?.apiBaseUrl ?? "http://localhost:3000/api";
       const tokenKey = "suluPlatformAdminToken";
       let accessToken;
       const form = document.getElementById("login-form");

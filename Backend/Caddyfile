@@ -1,0 +1,21 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	reverse_proxy api-gateway:3000
+}
+
+:8080 {
+	basic_auth {
+		{$ADMIN_BASIC_USER} {$ADMIN_BASIC_PASSWORD_HASH}
+	}
+	header X-Robots-Tag "noindex, nofollow"
+	root * /srv/admin
+	file_server
+}

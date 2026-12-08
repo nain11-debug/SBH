@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "build": "tsc -p tsconfig.json",
+    "build:provisioning": "tsc -p tsconfig.scripts.json",
     "create:partner-admin": "tsx scripts/create-partner-admin.ts",
     "create:platform-admin": "tsx scripts/create-platform-admin.ts",
     "start": "node dist/main.js"

@@ -113,6 +113,57 @@ not connect to separate, third-party booking software operated by real
 businesses; those integrations require each partner's API documentation,
 credentials, and agreed data/booking workflow.
 
+## Free-tier demo deployment
+
+The demo stack runs on one ARM64 or x86-64 Linux VM with Docker Compose. The
+InfinityFree site serves only the public marketplace files; the VM serves the
+API. The operator UI listener is bound to the VM's loopback interface, not a
+public hostname or internet-facing port, and requires both SSH access and
+Caddy Basic Auth; the SBH platform-admin login is still required. Partner
+portals are not part of this deployment. Keep VM access details private.
+
+This is for demo/staging, not a production reliability guarantee. You are
+responsible for VM security updates, firewall rules, uptime, and off-site
+database backups. Do not store real customer or payment data until backups
+have been restored successfully and the production gaps below are addressed.
+
+1. Create an Oracle Cloud Always Free VM in the nearest available region.
+   Install Docker Engine and the Compose plugin. Add a DNS A record for
+   `api.sulu.msp.com` pointing to the VM; leave `sulu.msp.com` pointed at
+   InfinityFree.
+2. Allow inbound SSH only from your address, plus TCP ports 80 and 443. Keep
+   port 8080, PostgreSQL, and the Node service ports closed to the internet.
+3. In `Backend`, copy `free-tier.env.example` to `.env.free-tier`. Generate
+   independent database passwords, `JWT_SECRET`, and `SERVICE_TOKEN` with
+   `openssl rand -hex 32`. Set `ACME_EMAIL` and update `WEB_ORIGINS` if your
+   marketplace uses a different origin. Generate the Basic Auth hash without
+   putting its plaintext in shell history:
+   `docker run --rm -it caddy:2-alpine caddy hash-password`. Enter it at the
+   hidden prompt.
+   Quote the resulting hash in `.env.free-tier` because it contains `$`.
+   Keep all values only in the ignored `.env.free-tier` file and restrict its
+   permissions with `chmod 600 .env.free-tier`.
+4. After DNS has propagated, start the services from `Backend`:
+   `docker compose --env-file .env.free-tier -f docker-compose.free-tier.yml up --build -d`.
+   Caddy obtains an HTTPS certificate for the API hostname.
+5. Upload only the public marketplace files to the InfinityFree web root.
+   Keep the operator UI off that public host. The API Gateway accepts only
+   the configured origins.
+6. Temporarily set `PLATFORM_ADMIN_EMAIL` and a unique
+   `PLATFORM_ADMIN_PASSWORD` in `.env.free-tier`, then provision the account:
+   `docker compose --env-file .env.free-tier -f docker-compose.free-tier.yml --profile tools run --rm provision-admin`.
+   Remove those two values from the file after successful provisioning.
+7. Verify `https://api.sulu.msp.com/health`, test sign-in and booking with
+   non-real data, and configure encrypted backups off the VM. Perform a
+   restore test before relying on the database. For private operator access,
+   use SSH local port forwarding to the VM's loopback listener; do not publish
+   the VM address or operator access details in the repository.
+
+The stack uses separate PostgreSQL roles and databases for each API service.
+Initialization runs only when the production volume is first created; do not
+delete the volume to rerun it. Database passwords must be hexadecimal so they
+are safe in PostgreSQL connection URLs.
+
 ## Deliberate first-pass limits
 
 The partner request workflow does not yet reserve availability capacity,

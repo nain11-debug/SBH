@@ -1,0 +1,230 @@
+x-backend-image: &backend-image
+  image: sulu-booking-hub-backend:free-tier
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+x-backend-service: &backend-service
+  <<: *backend-image
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - backend
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      AUTH_DATABASE_PASSWORD: ${AUTH_DATABASE_PASSWORD:?Set AUTH_DATABASE_PASSWORD}
+      BOOKING_DATABASE_PASSWORD: ${BOOKING_DATABASE_PASSWORD:?Set BOOKING_DATABASE_PASSWORD}
+      AVAILABILITY_DATABASE_PASSWORD: ${AVAILABILITY_DATABASE_PASSWORD:?Set AVAILABILITY_DATABASE_PASSWORD}
+      PARTNER_DATABASE_PASSWORD: ${PARTNER_DATABASE_PASSWORD:?Set PARTNER_DATABASE_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  auth-service:
+    <<: *backend-service
+    command: ["Services/Auth Service/dist/main.js"]
+    environment:
+      AUTH_DATABASE_URL: postgresql://auth_service:${AUTH_DATABASE_PASSWORD}@postgres:5432/auth_service
+      AUTH_PORT: "3001"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN}
+    expose:
+      - "3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  availability-service:
+    <<: *backend-service
+    command: ["Services/Availability Service/dist/main.js"]
+    environment:
+      AVAILABILITY_DATABASE_URL: postgresql://availability_service:${AVAILABILITY_DATABASE_PASSWORD}@postgres:5432/availability_service
+      AVAILABILITY_PORT: "3003"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN}
+    expose:
+      - "3003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  booking-service:
+    <<: *backend-service
+    command: ["Services/Booking Service/dist/main.js"]
+    environment:
+      BOOKING_DATABASE_URL: postgresql://booking_service:${BOOKING_DATABASE_PASSWORD}@postgres:5432/booking_service
+      AVAILABILITY_SERVICE_URL: http://availability-service:3003
+      BOOKING_PORT: "3002"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN}
+    expose:
+      - "3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      availability-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  partner-service:
+    <<: *backend-service
+    command: ["Services/Partner Service/dist/main.js"]
+    environment:
+      PARTNER_DATABASE_URL: postgresql://partner_service:${PARTNER_DATABASE_PASSWORD}@postgres:5432/partner_service
+      PARTNER_PORT: "3004"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Set SERVICE_TOKEN}
+    expose:
+      - "3004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3004/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api-gateway:
+    <<: *backend-service
+    command: ["API Gateway/dist/main.js"]
+    environment:
+      PORT: "3000"
+      WEB_ORIGINS: ${WEB_ORIGINS:?Set WEB_ORIGINS}
+      AUTH_SERVICE_URL: http://auth-service:3001
+      AVAILABILITY_SERVICE_URL: http://availability-service:3003
+      BOOKING_SERVICE_URL: http://booking-service:3002
+      PARTNER_SERVICE_URL: http://partner-service:3004
+    expose:
+      - "3000"
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      availability-service:
+        condition: service_healthy
+      booking-service:
+        condition: service_healthy
+      partner-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  provision-admin:
+    <<: *backend-service
+    profiles:
+      - tools
+    command: ["Services/Auth Service/dist-scripts/scripts/create-platform-admin.js"]
+    environment:
+      AUTH_DATABASE_URL: postgresql://auth_service:${AUTH_DATABASE_PASSWORD}@postgres:5432/auth_service
+      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN}
+      ADMIN_BASIC_USER: ${ADMIN_BASIC_USER:?Set ADMIN_BASIC_USER}
+      ADMIN_BASIC_PASSWORD_HASH: ${ADMIN_BASIC_PASSWORD_HASH:?Set ADMIN_BASIC_PASSWORD_HASH}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../Web app:/srv/admin:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - backend
+      - edge
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  backend:
+    internal: true
+  edge:
+
+volumes:
+  postgres-data:
+    name: sbh-free-tier-postgres-data
+  caddy-data:
+    name: sbh-free-tier-caddy-data
+  caddy-config:
+    name: sbh-free-tier-caddy-config

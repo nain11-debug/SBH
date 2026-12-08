@@ -1,0 +1,12 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-scripts/
+**/dist-scripts/
+.env
+.env.*
+*.log
+*.pem
+*.key
+.git/

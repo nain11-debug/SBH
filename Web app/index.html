@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8f6">
   <title>Sulu Booking Hub — Discover businesses</title>
+  <script src="./config.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -539,7 +540,7 @@
     const count = document.getElementById("result-count");
     const loginModal = document.getElementById("login-modal");
     const toast = document.getElementById("toast");
-    const API_BASE_URL = "http://localhost:3000/api";
+    const API_BASE_URL = window.SBH_CONFIG?.apiBaseUrl ?? "http://localhost:3000/api";
     let activeCategory = "All";
     let activeTripCategory = "Transportations";
     let toastTimer;
