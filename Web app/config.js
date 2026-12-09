@@ -5,6 +5,9 @@
   const apiBaseUrl = isLocalDevelopment
     ? "http://localhost:3000/api"
     : "https://api.sulu.msp.com/api";
+  const partnerPortalBaseUrl = isLocalDevelopment
+    ? "http://localhost:5173/partners"
+    : "https://sbh-partners.vercel.app";
 
-  window.SBH_CONFIG = Object.freeze({ apiBaseUrl });
+  window.SBH_CONFIG = Object.freeze({ apiBaseUrl, partnerPortalBaseUrl });
 })();

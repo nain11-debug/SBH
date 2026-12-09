@@ -920,7 +920,8 @@
       const target = event.target.closest("button");
       if (!target) return;
       if (target.dataset.book) {
-        window.location.href = "../partners/portal.html?slug=" + encodeURIComponent(target.dataset.book);
+        window.location.href = window.SBH_CONFIG.partnerPortalBaseUrl
+          + "/portal.html?slug=" + encodeURIComponent(target.dataset.book);
       }
       if (target.dataset.favorite) {
         const business = businesses.find((item) => item.slug === target.dataset.favorite);

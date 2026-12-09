@@ -25,3 +25,19 @@ account separately for the exact slug. Booking requests are stored by SBH and
 must be confirmed by the partner. These local portals are not automatically
 connected to separate booking software operated by real businesses; that
 requires the partner's API contract and credentials.
+
+## Vercel deployment
+
+Deploy these partner portals as a separate Vercel project from the same
+repository. Set the project **Root Directory** to `partners` and **Application
+Preset** to **Other**; no build or install command is needed. The included
+`vercel.json` serves these static portal files and sends the project root to the
+marketplace. Name the project `sbh-partners` so its default URL matches the
+marketplace links and configuration. If Vercel assigns a different domain,
+update `partnerPortalBaseUrl` in `Web app/config.js` and redeploy the
+marketplace.
+
+The portal loads the shared API configuration from the marketplace deployment.
+Add both the marketplace origin and the partner portal's deployed origin to
+`WEB_ORIGINS` on the backend, then restart the API Gateway. The API and database
+remain on the backend VM; deploying these pages to Vercel does not deploy them.

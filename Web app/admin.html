@@ -225,7 +225,8 @@
           const portal = document.createElement("td");
           const link = document.createElement("a");
           link.className = "portal-link";
-          link.href = "../partners/portal.html?slug=" + encodeURIComponent(partner.slug);
+          link.href = window.SBH_CONFIG.partnerPortalBaseUrl
+            + "/portal.html?slug=" + encodeURIComponent(partner.slug);
           link.textContent = "Open customer portal";
           portal.append(link);
           row.append(name, category, services, status, portal);
